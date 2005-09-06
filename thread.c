@@ -3,8 +3,8 @@
 #include "os.h"
 
 static lock thread_lock = initial_lock;
-static thread_num thread = {(pid_t)-1, (tid_t)-1};
+static pid_t devmgr_pid = INVALID_PID;
 
-thread_num find_devmgr_thread(void) {
-	return find_ipc_threadsafe("devmgr", &thread_lock, &thread);
+pid_t find_devmgr(void) {
+	return find_ipc_threadsafe("devmgr", &thread_lock, &devmgr_pid);
 }

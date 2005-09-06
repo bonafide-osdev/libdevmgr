@@ -5,7 +5,7 @@
 #include "string.h"
 
 device_t new_device(device_t parent, hash_t driver, void * data, size_t size) {
-	thread_num result;
+	device_t result = INVALID_PID;
 	
 	// Make the structure for an IPC request
 	struct devmgr_request * r =
@@ -13,8 +13,6 @@ device_t new_device(device_t parent, hash_t driver, void * data, size_t size) {
 		
 	if (!r) {
 		dprintf("Warning: new_device ran out of memory!\n");
-		result.pid = -1;
-		result.tid = -1;
 		return result;
 	}
 	
@@ -23,15 +21,11 @@ device_t new_device(device_t parent, hash_t driver, void * data, size_t size) {
 	r->all.new_device.driver = driver;
 	r->all.new_device.size = sizeof(*r) + size;
 	
-	send_ipc(find_devmgr_thread(), code_new_device, r, sizeof(*r) + size,
-		NULL, 0);
+	struct ipc_mesg ipc_out = { .to = find_devmgr(), .message = code_new_device,
+		.copy_data = r, .copy_length = sizeof(*r) + size };
+	struct ipc_mesg ipc_in = { .copy_data = &result, .copy_length = sizeof(result) };
+	send_ipc(&ipc_out, &ipc_in);
 	free(r);
-		
-	result = find_devmgr_thread();
-	result.tid = -1;
-		
-	receive_ipc_from_code(result, code_new_result,
-		&result, sizeof(thread_num), NULL, 0);
 		
 	return result;
 }
