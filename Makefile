@@ -1,5 +1,5 @@
-# libdevmgr: talking to the device manager (svn r625), a library drivers link
-C_CODE = dispatch.c hash.c new.c thread.c
+# libdevmgr: what drivers need, to deal with devmgr
+C_CODE = init.c driver.c
 CLEAN = libdevmgr.a
 
 all: libdevmgr.a
@@ -7,9 +7,8 @@ all: libdevmgr.a
 LIB_NAME = libdevmgr
 
 INSTALL_LIBS = libdevmgr.a
-# devmgr/devmgr.h is in lib's include (svn r625)
-INSTALL_HEADERS =
 
-CFLAGS += -I$(STAGING)/include
+# (devmgr/devmgr.h is in lib)
+CFLAGS += $(LIBC_CFLAGS)
 
 include $(BUILD_HELPERS)/Makefile.common
