@@ -25,3 +25,20 @@ bool devmgr_dev_get_info(u32 dev, devmgr_info_type dit, u32 extra){
 	};
 	return SEND(ddgi);
 }
+
+u32 devmgr_dev_add_nonPnP(u32 Did){
+	devmgr_driver_add_device ddad = {
+		.header = HEADER(DEVMGR_DRIVER_ADD_DEVICE, ddad),
+		.id = { __devmgr_driver },
+		.Did = Did,
+	};
+	if(!SEND(ddad)){
+		return 0;
+	}
+	size_t s;
+	do{
+		cap_id from = __devmgr_cap;
+		s = ipc_recv(&from, &ddad, sizeof(ddad), NULL, 0, true);
+	}while(s != sizeof(ddad) || ddad.header.type != DEVMGR_DRIVER_ADD_DEVICE);
+	return ddad.DMid;
+}
