@@ -1,5 +1,5 @@
-# libdevmgr: what drivers need, to deal with devmgr
-C_CODE = init.c driver.c bus.c
+# libdevmgr: what drivers and engines need, to deal with devmgr
+C_CODE = init.c driver.c bus.c engine.c
 CLEAN = libdevmgr.a
 
 all: libdevmgr.a
