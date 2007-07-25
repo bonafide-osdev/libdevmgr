@@ -35,18 +35,28 @@ bool devmgr_init(cap_id cap){
 	return engine_id != 0;
 }
 
-cap_id devmgr_find_by_class(const char *classname){
-	cap_id driver = { 0 };
+static bool ask_for(const char *classname, bool wait){
 	devmgr_find_class defc = {
 		.header = HEADER(DEVMGR_ENGINE_FIND_CLASS, defc),
 		.id = engine_id,
+		.wait = wait,
 	};
 	size_t length = strlen(classname);
 	if(engine_id == 0 || length >= sizeof(defc.classname)){
-		return driver;
+		return false;
 	}
 	memcpy(defc.classname, classname, length);
-	if(SEND(defc)){
+	return SEND(defc);
+}
+
+bool devmgr_want_class(const char *classname){
+	return ask_for(classname, true);
+}
+
+cap_id devmgr_find_by_class(const char *classname){
+	cap_id driver = { 0 };
+	devmgr_find_class defc;
+	if(ask_for(classname, false)){
 		wait_for(DEVMGR_ENGINE_FIND_CLASS, &defc, sizeof(defc), &driver);
 	}
 	return driver;
