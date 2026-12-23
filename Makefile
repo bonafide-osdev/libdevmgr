@@ -5,6 +5,8 @@ CLEAN = libdevmgr.a
 all: libdevmgr.a
 
 LIB_NAME = libdevmgr
+SHARED_LIB = libdevmgr
+SHARED_DEPS = $(STAGING)/lib/libc.so
 
 INSTALL_LIBS = libdevmgr.a
 
