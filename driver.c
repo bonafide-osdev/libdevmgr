@@ -15,6 +15,16 @@ bool devmgr_driv_find_devices(u32 vend, u32 dev){
 	return SEND(ddfd);
 }
 
+bool devmgr_driv_find_class(const char *bus, u32 sort, u32 mask){
+	devmgr_driver_find_class ddfc = {
+		.header = HEADER(DEVMGR_DRIVER_FIND_CLASS, ddfc),
+		.id = { __devmgr_driver },
+		.sort = sort,
+		.mask = mask,
+	};
+	return __devmgr_set_name(ddfc.bus, sizeof(ddfc.bus), bus) && SEND(ddfc);
+}
+
 bool devmgr_dev_get_info(u32 dev, devmgr_info_type dit, u32 extra){
 	devmgr_device_get_info ddgi = {
 		.header = HEADER(DEVMGR_DEVICE_GET_INFO, ddgi),

@@ -13,6 +13,9 @@
 extern cap_id __devmgr_cap; // how to talk to devmgr
 extern u32 __devmgr_driver; // its id for us
 
+// Copy a name into a packet (which is all 0s). false: it's too long
+bool __devmgr_set_name(char *to, size_t size, const char *name);
+
 // The header of a packet of this type, for data like this
 #define HEADER(TYPE, DATA) { TYPE, sizeof(DATA) - sizeof(devmgr_packet) }
 

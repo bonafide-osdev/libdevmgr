@@ -11,7 +11,7 @@ cap_id __devmgr_cap = { CAP_ALL };
 u32 __devmgr_driver = 0;
 
 // Copy a name into a packet (which is all 0s). false: it's too long
-static bool set_name(char *to, size_t size, const char *name){
+bool __devmgr_set_name(char *to, size_t size, const char *name){
 	size_t length = strlen(name);
 	if(length >= size){
 		return false;
@@ -26,9 +26,9 @@ bool devmgr_driv_init(const char *name, const char *subclass, const char *class)
 		.subclass = (subclass != NULL),
 	};
 	if(__devmgr_driver != 0 || name == NULL || class == NULL
-			|| !set_name(ddsi.name, sizeof(ddsi.name), name)
-			|| !set_name(ddsi.classname, sizeof(ddsi.classname), class)
-			|| (subclass != NULL && !set_name(ddsi.subclassname, sizeof(ddsi.subclassname), subclass))){
+			|| !__devmgr_set_name(ddsi.name, sizeof(ddsi.name), name)
+			|| !__devmgr_set_name(ddsi.classname, sizeof(ddsi.classname), class)
+			|| (subclass != NULL && !__devmgr_set_name(ddsi.subclassname, sizeof(ddsi.subclassname), subclass))){
 		return false;
 	}
 	set_description(name);
