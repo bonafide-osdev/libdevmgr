@@ -36,6 +36,15 @@ bool devmgr_dev_get_info(u32 dev, devmgr_info_type dit, u32 extra){
 	return SEND(ddgi);
 }
 
+bool devmgr_dev_connect(u32 dev){
+	devmgr_device_connect ddc = {
+		.header = HEADER(DEVMGR_DEVICE_CONNECT, ddc),
+		.id = { __devmgr_driver },
+		.Did = dev,
+	};
+	return SEND(ddc);
+}
+
 u32 devmgr_dev_add_nonPnP(u32 Did){
 	devmgr_driver_add_device ddad = {
 		.header = HEADER(DEVMGR_DRIVER_ADD_DEVICE, ddad),

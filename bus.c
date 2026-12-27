@@ -38,3 +38,12 @@ bool devmgr_bus_new_device(const devmgr_bus_ids *bus, u32 Did, u32 status){
 	};
 	return SEND(dbad);
 }
+
+bool devmgr_bus_device_gone(const devmgr_bus_ids *bus, u32 Did){
+	devmgr_bus_remove_device dbrd = {
+		.header = HEADER(DEVMGR_BUS_REMOVE_DEVICE, dbrd),
+		.id = *bus,
+		.Did = Did,
+	};
+	return SEND(dbrd);
+}
