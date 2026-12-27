@@ -3,6 +3,7 @@
 // is copyright 2007 ScottNZ LTD, ALL RIGHTS RESERVED
 // this code is covered by the BGL (BFOS Global License)
 
+#include "stdlib.h"
 #include "string.h"
 
 #include "internal.h"
@@ -51,6 +52,60 @@ static bool ask_for(const char *classname, bool wait){
 
 bool devmgr_want_class(const char *classname){
 	return ask_for(classname, true);
+}
+
+struct known {
+	struct known *next;
+	cap_id cap;
+	u32 driver;
+};
+static struct known *known = NULL;
+
+bool devmgr_remember_driver(cap_id cap, u32 driver){
+	struct known *k = malloc(sizeof(*k));
+	if(k == NULL){
+		return false;
+	}
+	*k = (struct known){ known, cap, driver };
+	known = k;
+	return true;
+}
+
+u32 devmgr_driver_id(cap_id cap){
+	const struct known *k = known;
+	while(k != NULL && k->cap.id != cap.id){
+		k = k->next;
+	}
+	return (k != NULL) ? k->driver : 0;
+}
+
+void devmgr_forget_driver(cap_id cap){
+	for(struct known **p = &known; *p != NULL; p = &(*p)->next){
+		struct known *k = *p;
+		if(k->cap.id == cap.id){
+			*p = k->next;
+			free(k);
+			return;
+		}
+	}
+}
+
+bool devmgr_ask_driver(devmgr_driver_about *about){
+	about->header = (devmgr_packet)HEADER(DEVMGR_DRIVER_ABOUT, *about);
+	if(engine_id == 0 || !SEND(*about)){
+		return false;
+	}
+	wait_for(DEVMGR_DRIVER_ABOUT, about, sizeof(*about), NULL);
+	return about->state != devmgr_driver_none;
+}
+
+devmgr_restart_status devmgr_restart(const char *name){
+	devmgr_driver_restart ddr = { .header = HEADER(DEVMGR_DRIVER_RESTART, ddr) };
+	if(engine_id == 0 || !__devmgr_set_name(ddr.name, sizeof(ddr.name), name) || !SEND(ddr)){
+		return devmgr_restart_no_driver;
+	}
+	wait_for(DEVMGR_DRIVER_RESTART, &ddr, sizeof(ddr), NULL);
+	return ddr.status;
 }
 
 cap_id devmgr_find_by_class(const char *classname){
