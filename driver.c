@@ -45,6 +45,15 @@ bool devmgr_dev_connect(u32 dev){
 	return SEND(ddc);
 }
 
+bool devmgr_dev_was_reset(u32 dev){
+	devmgr_device_connect ddr = {
+		.header = HEADER(DEVMGR_DEVICE_RESET, ddr),
+		.id = { __devmgr_driver },
+		.Did = dev,
+	};
+	return SEND(ddr);
+}
+
 u32 devmgr_dev_add_nonPnP(u32 Did){
 	devmgr_driver_add_device ddad = {
 		.header = HEADER(DEVMGR_DRIVER_ADD_DEVICE, ddad),
